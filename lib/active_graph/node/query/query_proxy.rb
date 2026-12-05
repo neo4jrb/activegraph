@@ -383,6 +383,7 @@ module ActiveGraph
           new_link.tap do |new_query_proxy|
             propagate_context(new_query_proxy)
             Link.for_args(@model, method, args, association).each { |link| new_query_proxy._add_links(link) }
+            propagate_context(new_query_proxy)
           end
         end
       end
