@@ -156,6 +156,23 @@ describe ActiveGraph::Core::Query do
     end
   end
 
+  describe '#proxy_as' do
+    let(:query) { described_class.new.match(p: :Person) }
+
+    it 'rejects a query with a RETURN clause' do
+      expect { query.return(:p).proxy_as(Person, :p) }.to raise_error(ArgumentError, /RETURN/)
+    end
+
+    it 'also rejects a RETURN clause when starting an optional match' do
+      expect { query.return(:p).limit(1).proxy_as_optional(Person, :p) }.to raise_error(ArgumentError, /RETURN/)
+    end
+
+    it 'allows RETURN in a string literal' do
+      source = query.where("p.name = 'RETURN'").with(:p)
+      expect(source.proxy_as(Person, :p).starting_query).to equal(source)
+    end
+  end
+
   describe '#clause?' do
     subject(:clause) { query.clause?(clause_method) }
 
